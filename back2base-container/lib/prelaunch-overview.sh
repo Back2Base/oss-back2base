@@ -77,7 +77,14 @@ run_prelaunch_overview() {
     fmt="json"
   fi
 
+  # --no-session-persistence: a one-shot scan is not a session; without it every
+  # launch with overview on saves one and buries real sessions in /resume.
+  # --setting-sources user: the scan runs in /workspace, the host repo, whose
+  # .claude/settings.json can carry host-only hooks that fail here with "not
+  # found". Same flag as the interactive launch (compose.go).
   claude -p "$prompt" \
+    --no-session-persistence \
+    --setting-sources user \
     --output-format "$fmt" \
     --model claude-haiku-4-5 \
     --allowed-tools "Read,Glob,Grep,Bash" \

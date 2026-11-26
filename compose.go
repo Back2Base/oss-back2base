@@ -269,6 +269,11 @@ func buildRunArgs(cfg cbConfig, opts runOpts) []string {
 		"--permission-mode", "bypassPermissions",
 		"--dangerously-skip-permissions",
 		"--mcp-config", "/home/node/.claude/.mcp.json",
+		// /workspace is the host repo, and its .claude/settings.json and
+		// settings.local.json can hold host-only config (hooks that exec
+		// scripts under the host's home and fail with "not found" here).
+		// Load user settings only; the container owns those.
+		"--setting-sources", "user",
 	)
 
 	if opts.resumeID != "" {
