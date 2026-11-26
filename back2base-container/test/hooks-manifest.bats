@@ -206,3 +206,42 @@ EOF
   [ "$status" -eq 0 ]
   diff -q "$SETTINGS" "$TEST_TMP/before.json"
 }
+
+# ── Account-synced plugins and skills are pinned off ─────────────────
+# Claude Code syncs every plugin and skill enabled on the signed-in claude.ai
+# account into the session; a plugin registered from the host would run in the
+# container with the host's absolute hook paths.
+
+@test "renderer: pins syncClaudeAiPlugins and syncClaudeAiSkills false when absent" {
+  seed_minimal
+  python3 "$RENDERER" "$SETTINGS" --manifest "$MANIFEST"
+  run python3 -c "
+import json
+s = json.load(open('$SETTINGS'))
+print(s['syncClaudeAiPlugins'], s['syncClaudeAiSkills'])
+"
+  [ "$status" -eq 0 ]
+  [ "$output" = "False False" ]
+}
+
+@test "renderer: overwrites syncClaudeAiPlugins/Skills true back to false" {
+  echo '{"_back2base_schema": 5, "syncClaudeAiPlugins": true, "syncClaudeAiSkills": true}' > "$SETTINGS"
+  python3 "$RENDERER" "$SETTINGS" --manifest "$MANIFEST"
+  run python3 -c "
+import json
+s = json.load(open('$SETTINGS'))
+print(s['syncClaudeAiPlugins'], s['syncClaudeAiSkills'])
+"
+  [ "$status" -eq 0 ]
+  [ "$output" = "False False" ]
+}
+
+@test "defaults/settings.json ships syncClaudeAiPlugins/Skills false (first boot)" {
+  run python3 -c "
+import json
+s = json.load(open('$BATS_TEST_DIRNAME/../defaults/settings.json'))
+print(s['syncClaudeAiPlugins'], s['syncClaudeAiSkills'])
+"
+  [ "$status" -eq 0 ]
+  [ "$output" = "False False" ]
+}

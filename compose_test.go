@@ -54,6 +54,9 @@ func TestBuildRunArgs(t *testing.T) {
 	if !strings.Contains(joined, "--mcp-config /home/node/.claude/.mcp.json") {
 		t.Errorf("missing mcp-config flag: %v", args)
 	}
+	if !strings.Contains(joined, "--setting-sources user") {
+		t.Errorf("missing setting-sources flag: %v", args)
+	}
 	if !strings.Contains(joined, "-p write tests") {
 		t.Errorf("missing prompt: %v", args)
 	}

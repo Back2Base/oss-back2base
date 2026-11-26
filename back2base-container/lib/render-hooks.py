@@ -131,6 +131,12 @@ def render(settings_path, manifest_path):
         return
 
     d["hooks"] = hooks_block
+    # Claude Code syncs every plugin and skill enabled on the signed-in
+    # claude.ai account into the session. A plugin registered from the host
+    # machine would then run here with the host's absolute hook paths (exit
+    # 127), so both syncs are pinned off on every boot, not seeded once.
+    d["syncClaudeAiPlugins"] = False
+    d["syncClaudeAiSkills"] = False
 
     # Atomic write — same pattern as migrate-settings.py.
     try:
